@@ -5,6 +5,8 @@ from langchain_openai import ChatOpenAI
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph.message import add_messages
+
 
 system_prompt = """
 You are a helpful AI assistant.
@@ -27,8 +29,6 @@ agent = create_agent(
 
 )
 
-from langgraph.graph.message import add_messages
-
 class ChatState(TypedDict):
     messages : Annotated[list[BaseMessage], add_messages]
 
@@ -38,7 +38,7 @@ def chat_node(state : ChatState):
     response = agent.invoke(
         {'messages' : messages}
     )
-    return {'messages': response['messages']}
+    return {'messages': response['messages'][-1:]} 
 
 
 checkpoint  = MemorySaver()
